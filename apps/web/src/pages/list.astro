@@ -1,0 +1,80 @@
+---
+import type { Todo } from "@acme/shared";
+const API_URL = "http://localhost:3333";
+---
+
+<h1>Todos</h1>
+
+<form id="form">
+  <input id="title" placeholder="Neues Todo" />
+  <button>Hinzufügen</button>
+</form>
+
+<ul id="list"></ul>
+
+<script>
+  const API_URL = "http://localhost:3333";
+
+  async function load() {
+    const res = await fetch(`${API_URL}/todos`);
+    const todos = await res.json();
+
+    const list = document.querySelector("#list");
+    list.innerHTML = todos
+      .map(
+        (t) => `
+        <li data-id="${t.id}">
+          <label>
+            <input type="checkbox" ${t.done ? "checked" : ""} />
+            <span>${t.title}</span>
+          </label>
+          <button class="delete">löschen</button>
+        </li>
+      `
+      )
+      .join("");
+  }
+
+  document.querySelector("#form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.querySelector("#title");
+    const title = input.value.trim();
+    if (!title) return;
+
+    await fetch(`${API_URL}/todos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title }),
+    });
+
+    input.value = "";
+    load();
+  });
+
+  document.querySelector("#list").addEventListener("click", async (e) => {
+    const li = e.target.closest("li");
+    if (!li) return;
+
+    const id = li.dataset.id;
+
+    if (e.target.matches("button.delete")) {
+      await fetch(`${API_URL}/todos/${id}`, { method: "DELETE" });
+      load();
+    }
+  });
+
+  document.querySelector("#list").addEventListener("change", async (e) => {
+    if (e.target.type !== "checkbox") return;
+
+    const li = e.target.closest("li");
+    const id = li.dataset.id;
+
+    await fetch(`${API_URL}/todos/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: e.target.checked }),
+    });
+  });
+
+  load();
+</script>

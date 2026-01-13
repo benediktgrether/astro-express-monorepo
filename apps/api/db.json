@@ -1,0 +1,19 @@
+{
+  "todos": [
+    {
+      "id": 1,
+      "title": "HTML lernen",
+      "done": false
+    },
+    {
+      "id": 2,
+      "title": "fetch() + render",
+      "done": true
+    },
+    {
+      "id": 3,
+      "title": "neues ToDo",
+      "done": false
+    }
+  ]
+}
